@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Hospital Appointments</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+          margin: 0;
+          padding: 0;
+          font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+          background: #f3f4f6;
+          color: #111827;
+        }
+
+        .app-container {
+          max-width: 1100px;
+          margin: 24px auto;
+          padding: 0 16px;
+        }
+
+        h1 {
+          margin: 0 0 8px;
+          font-size: 28px;
+          color: #111827;
+        }
+
+        .subtitle {
+          margin: 0 0 16px;
+          color: #6b7280;
+          font-size: 14px;
+        }
+
+        .section {
+          background: #ffffff;
+          border-radius: 10px;
+          padding: 16px 18px;
+          margin-top: 14px;
+          box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+          border: 1px solid #e5e7eb;
+        }
+
+        .section h2 {
+          margin: 0 0 8px;
+          font-size: 18px;
+          color: #111827;
+        }
+
+        .section h3 {
+          margin: 12px 0 6px;
+          font-size: 15px;
+        }
+
+        label {
+          display: block;
+          font-size: 13px;
+          color: #4b5563;
+          margin-top: 6px;
+        }
+
+        input {
+          width: 100%;
+          padding: 6px 8px;
+          margin-top: 3px;
+          border-radius: 6px;
+          border: 1px solid #d1d5db;
+          font-size: 13px;
+          outline: none;
+          transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        input:focus {
+          border-color: #2563eb;
+          box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.2);
+        }
+
+        button {
+          margin-top: 10px;
+          padding: 7px 14px;
+          border-radius: 6px;
+          border: none;
+          font-size: 13px;
+          cursor: pointer;
+          background: #2563eb;
+          color: #ffffff;
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          transition: background 0.15s, transform 0.05s;
+        }
+
+        button:hover { background: #1d4ed8; }
+        button:active { transform: translateY(1px); }
+
+        #currentRole {
+          font-size: 13px;
+          margin-top: 6px;
+          color: #4b5563;
+        }
+
+        pre {
+          background: #111827;
+          color: #e5e7eb;
+          padding: 10px;
+          border-radius: 8px;
+          font-size: 12px;
+          max-height: 260px;
+          overflow: auto;
+          margin-top: 8px;
+          white-space: pre-wrap;
+          word-break: break-word;
+        }
+
+        .hidden { display: none; }
+
+        @media (max-width: 640px) {
+          .app-container { margin: 12px auto; padding: 0 10px; }
+          h1 { font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <h1>Hospital Appointments</h1>
+    <p class="subtitle">Admin / Doctor / Patient panel. Uses /appointments and /appointments/search APIs.</p>
+
+    <!-- Login -->
+    <div class="section">
+        <h2>Login</h2>
+        <label>
+            Username:
+            <input id="username" type="text" value="doctor" />
+        </label>
+        <label>
+            Password:
+            <input id="password" type="password" value="doctor123" />
+        </label>
+        <button id="loginBtn">Set Credentials</button>
+        <p id="currentRole"></p>
+    </div>
+
+    <!-- View appointments -->
+    <div class="section">
+        <h2>View Appointments</h2>
+        <p style="font-size: 13px; color: #6b7280;">
+            Enter doctor or patient ID to filter using /search. Priority depends on logged-in role.
+        </p>
+
+        <label>
+            Doctor ID (optional):
+            <input id="filterDoctorId" type="number" />
+        </label>
+        <label>
+            Patient ID (optional):
+            <input id="filterPatientId" type="number" />
+        </label>
+
+        <button id="loadBtn">Load Appointments</button>
+        <pre id="appointmentsResult"></pre>
+    </div>
+
+    <!-- Create (Doctor + Admin) -->
+    <div id="createSection" class="section hidden">
+        <h2>Create Appointment (Doctor + Admin)</h2>
+        <label>
+            Patient ID:
+            <input id="createPatientId" type="number" />
+        </label>
+        <label>
+            Doctor ID:
+            <input id="createDoctorId" type="number" />
+        </label>
+        <label>
+            Date (YYYY-MM-DD HH:MM):
+            <input id="createDate" type="text" placeholder="2025-12-31 10:00" />
+        </label>
+        <button id="createBtn">Create Appointment</button>
+        <pre id="createResult"></pre>
+    </div>
+
+    <!-- Admin: Update / Delete -->
+    <div id="adminSection" class="section hidden">
+        <h2>Admin: Update / Delete Appointment</h2>
+
+        <h3>Delete</h3>
+        <label>
+            Appointment ID:
+            <input id="deleteId" type="number" />
+        </label>
+        <button id="deleteBtn">Delete Appointment</button>
+        <pre id="deleteResult"></pre>
+
+        <h3>Update</h3>
+        <label>
+            Appointment ID:
+            <input id="updateId" type="number" />
+        </label>
+        <label>
+            New Patient ID:
+            <input id="updatePatientId" type="number" />
+        </label>
+        <label>
+            New Doctor ID:
+            <input id="updateDoctorId" type="number" />
+        </label>
+        <label>
+            New Date (YYYY-MM-DD HH:MM):
+            <input id="updateDate" type="text" />
+        </label>
+        <button id="updateBtn">Update Appointment</button>
+        <pre id="updateResult"></pre>
+    </div>
+</div>
+
+<script>
+    let currentUsername = "doctor";
+    let currentPassword = "doctor123";
+
+    function authHeader() {
+      return "Basic " + btoa(currentUsername + ":" + currentPassword);
+    }
+
+    function detectRole(username) {
+      if (username === "admin") return "ADMIN";
+      if (username === "doctor") return "DOCTOR";
+      if (username === "patient") return "PATIENT";
+      return "UNKNOWN";
+    }
+
+    function updateVisibleSections() {
+      const role = detectRole(currentUsername);
+      document.getElementById("currentRole").textContent =
+        "Logged in as: " + currentUsername + " (role: " + role + ")";
+
+      if (role === "ADMIN" || role === "DOCTOR") {
+        document.getElementById("createSection").classList.remove("hidden");
+      } else {
+        document.getElementById("createSection").classList.add("hidden");
+      }
+
+      if (role === "ADMIN") {
+        document.getElementById("adminSection").classList.remove("hidden");
+      } else {
+        document.getElementById("adminSection").classList.add("hidden");
+      }
+    }
+
+    document.getElementById("loginBtn").addEventListener("click", () => {
+      currentUsername = document.getElementById("username").value.trim();
+      currentPassword = document.getElementById("password").value.trim();
+      updateVisibleSections();
+    });
+
+    updateVisibleSections(); // initial
+
+    // View / search appointments with role-based priority
+    document.getElementById("loadBtn").addEventListener("click", async () => {
+      const baseUrl = "http://localhost:8084/api/v1/appointments";
+      const doctorIdVal = document.getElementById("filterDoctorId").value.trim();
+      const patientIdVal = document.getElementById("filterPatientId").value.trim();
+      const role = detectRole(currentUsername);
+
+      let url;
+
+      // PATIENT: patientId has priority
+      if (role === "PATIENT") {
+        if (patientIdVal) {
+          const params = new URLSearchParams();
+          params.append("patientId", patientIdVal);
+          url = baseUrl + "/search?" + params.toString();
+        } else if (doctorIdVal) {
+          const params = new URLSearchParams();
+          params.append("doctorId", doctorIdVal);
+          url = baseUrl + "/search?" + params.toString();
+        } else {
+          url = baseUrl;
+        }
+      }
+      // DOCTOR: doctorId has priority
+      else if (role === "DOCTOR") {
+        if (doctorIdVal) {
+          const params = new URLSearchParams();
+          params.append("doctorId", doctorIdVal);
+          url = baseUrl + "/search?" + params.toString();
+        } else if (patientIdVal) {
+          const params = new URLSearchParams();
+          params.append("patientId", patientIdVal);
+          url = baseUrl + "/search?" + params.toString();
+        } else {
+          url = baseUrl;
+        }
+      }
+      // ADMIN or others: allow both filters together
+      else {
+        if (doctorIdVal || patientIdVal) {
+          const params = new URLSearchParams();
+          if (doctorIdVal) params.append("doctorId", doctorIdVal);
+          if (patientIdVal) params.append("patientId", patientIdVal);
+          url = baseUrl + "/search?" + params.toString();
+        } else {
+          url = baseUrl;
+        }
+      }
+
+      try {
+        const res = await fetch(url, {
+          method: "GET",
+          headers: {
+            "Authorization": authHeader(),
+            "Accept": "application/json"
+          }
+        });
+        const text = await res.text();
+        document.getElementById("appointmentsResult").textContent =
+          "Role: " + role + "\nURL: " + url + "\nStatus: " + res.status + "\n\n" + text;
+      } catch (e) {
+        document.getElementById("appointmentsResult").textContent = "Error: " + e;
+      }
+    });
+
+    // Create appointment (Doctor + Admin)
+    document.getElementById("createBtn").addEventListener("click", async () => {
+      const patientId = Number(document.getElementById("createPatientId").value);
+      const doctorId = Number(document.getElementById("createDoctorId").value);
+      const date = document.getElementById("createDate").value.trim();
+
+      const body = { patientId, doctorId, date };
+
+      try {
+        const res = await fetch("http://localhost:8084/api/v1/appointments", {
+          method: "POST",
+          headers: {
+            "Authorization": authHeader(),
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify(body)
+        });
+        const text = await res.text();
+        document.getElementById("createResult").textContent =
+          "Status: " + res.status + "\n\n" + text;
+      } catch (e) {
+        document.getElementById("createResult").textContent =
+          "Error: " + e;
+      }
+    });
+
+    // Delete appointment (Admin)
+    document.getElementById("deleteBtn").addEventListener("click", async () => {
+      const id = Number(document.getElementById("deleteId").value);
+      if (!id) {
+        document.getElementById("deleteResult").textContent =
+          "Please enter an appointment ID.";
+        return;
+      }
+      try {
+        const res = await fetch("http://localhost:8084/api/v1/appointments/" + id, {
+          method: "DELETE",
+          headers: {
+            "Authorization": authHeader()
+          }
+        });
+        document.getElementById("deleteResult").textContent =
+          "Status: " + res.status;
+      } catch (e) {
+        document.getElementById("deleteResult").textContent =
+          "Error: " + e;
+      }
+    });
+
+    // Update appointment (Admin)
+    document.getElementById("updateBtn").addEventListener("click", async () => {
+      const id = Number(document.getElementById("updateId").value);
+      const patientId = Number(document.getElementById("updatePatientId").value);
+      const doctorId = Number(document.getElementById("updateDoctorId").value);
+      const date = document.getElementById("updateDate").value.trim();
+
+      if (!id) {
+        document.getElementById("updateResult").textContent =
+          "Please enter an appointment ID.";
+        return;
+      }
+
+      const body = { patientId, doctorId, date };
+
+      try {
+        const res = await fetch("http://localhost:8084/api/v1/appointments/" + id, {
+          method: "PUT",
+          headers: {
+            "Authorization": authHeader(),
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify(body)
+        });
+        const text = await res.text();
+        document.getElementById("updateResult").textContent =
+          "Status: " + res.status + "\n\n" + text;
+      } catch (e) {
+        document.getElementById("updateResult").textContent =
+          "Error: " + e;
+      }
+    });
+</script>
+</body>
+</html>
